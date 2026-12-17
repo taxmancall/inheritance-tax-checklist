@@ -370,7 +370,7 @@
     ※ 문의: 원제우세무사사무소 · Tel 032-321-4521 · Fax 02-6280-4521<br>
     ※ 이메일 taxmancall@gmail.com · 카카오톡 taxmancall · taxmancall.com
   </p>
-  <p class="page-ver" style="margin:6px 0 0;text-align:right;font-size:11px;color:#9a927e;">v1.1 · 2026-12-17</p>
+  <p class="page-ver" style="margin:6px 0 0;text-align:right;font-size:11px;color:#9a927e;">v1.2 · 2026-12-17</p>
 
   <div class="exclude-box">
     <div class="exclude-box-title">상속재산으로 보지 않는 항목</div>
@@ -576,6 +576,10 @@ if (!window.html2pdf) {
 
   // 은행 방문 안내 박스 — 화면(screen=true)과 PDF(screen=false) 공용
   // k: PDF용 크기 배율 (1 = 기본). 은행 방문 안내만 한 장으로 뽑을 때 줄여 씁니다.
+  // 인쇄용 색 — 흑백 출력에서도 또렷하게 (v1.2)
+  var PC = { ink:"#111111", sub:"#333333", line:"#9e9e9e", hair:"#c8c8c8",
+             accent:"#1d5c3c", accentBg:"#edf5ef", boxLine:"#8fb39c" };
+
   function guideHtml(g, screen, k){
     if (!g) return "";
     k = k || 1;
@@ -583,14 +587,14 @@ if (!window.html2pdf) {
     var docs = g.docs.map(function(d){
       var tag = screen
         ? '<span class="req-tag ' + (d.req === "필수" ? "req-must" : "req-cond") + '">' + d.req + '</span>'
-        : ' <span style="font-size:' + px(9.5) + ';font-weight:700;color:' + (d.req === "필수" ? "#1f3a52" : "#9a927e") + ';">(' + d.req + ')</span>';
-      var note = d.note ? (screen ? '<small>' + d.note + '</small>' : ' <span style="color:#9a927e;font-size:' + px(10.5) + ';">— ' + d.note + '</span>') : '';
+        : ' <span style="font-size:' + px(11.5) + ';font-weight:700;color:' + (d.req === "필수" ? PC.accent : PC.sub) + ';">(' + d.req + ')</span>';
+      var note = d.note ? (screen ? '<small>' + d.note + '</small>' : ' <span style="color:' + PC.sub + ';font-size:' + px(12) + ';">— ' + d.note + '</span>') : '';
       return screen ? '<li>' + d.label + tag + note + '</li>'
-                    : '<div style="padding:' + px(2) + ' 0 ' + px(2) + ' ' + px(12) + ';text-indent:-' + px(8) + ';">· ' + d.label + tag + note + '</div>';
+                    : '<div class="pb" style="padding:' + px(2.5) + ' 0 ' + px(2.5) + ' ' + px(14) + ';text-indent:-' + px(10) + ';">· ' + d.label + tag + note + '</div>';
     }).join("");
     var tips = g.tips.map(function(t){
       return screen ? '<p class="guide-tip">※ ' + t + '</p>'
-                    : '<div style="font-size:' + px(10) + ';color:#6b6455;line-height:1.6;margin-top:' + px(3) + ';">※ ' + t.replace(/<a [^>]*>/g,"").replace(/<\/a>/g,"") + '</div>';
+                    : '<div class="pb" style="font-size:' + px(12) + ';color:' + PC.sub + ';line-height:1.65;margin-top:' + px(4) + ';">※ ' + t.replace(/<a [^>]*>/g,"").replace(/<\/a>/g,"") + '</div>';
     }).join("");
 
     // 4. 상속인이 못 가는 경우 (위임)
@@ -610,21 +614,22 @@ if (!window.html2pdf) {
           '<ul class="guide-list guide-cases">' + cs + '</ul>' +
           '<p class="guide-tip">※ ' + p.tip + '</p>';
       } else {
-        var cell = 'padding:' + px(4) + ' ' + px(6) + ';border:1px solid #ddd4bf;font-size:' + px(10) + ';line-height:1.5;vertical-align:top;';
+        var cell = 'padding:' + px(5) + ' ' + px(7) + ';border:1px solid ' + PC.line + ';font-size:' + px(12) + ';line-height:1.5;vertical-align:top;color:' + PC.ink + ';';
         var trs2 = p.table.map(function(r){
           return '<tr><td style="' + cell + '">' + r.job + '</td><td style="' + cell + '">' + r.who + '</td><td style="' + cell + '">' + r.need + '</td></tr>';
         }).join("");
         var cs2 = p.cases.map(function(c){
-          return '<div style="padding:' + px(3) + ' 0 ' + px(3) + ' ' + px(12) + ';text-indent:-' + px(8) + ';font-size:' + px(10.5) + ';line-height:1.6;">· <b>' + c.title + '</b><br><span style="color:#6b6455;">' + c.body + '</span></div>';
+          return '<div class="pb" style="padding:' + px(4) + ' 0 ' + px(4) + ' ' + px(14) + ';text-indent:-' + px(10) + ';font-size:' + px(12.5) + ';line-height:1.65;color:' + PC.ink + ';">· <b>' + c.title + '</b><br><span style="color:' + PC.sub + ';">' + c.body + '</span></div>';
         }).join("");
-        proxyHtml = '<div style="font-size:' + px(11) + ';font-weight:700;color:#26241f;margin:' + px(8) + ' 0 ' + px(2) + ';">4. 상속인이 못 가는 경우 (위임)</div>' +
-          '<div style="font-size:' + px(10.5) + ';color:#6b6455;line-height:1.6;margin-bottom:' + px(5) + ';">' + p.lead + '</div>' +
-          '<table style="width:100%;border-collapse:collapse;margin-bottom:' + px(5) + ';"><tr>' +
-            '<th style="' + cell + 'background:#e8eef1;font-weight:700;color:#1f3a52;">업무</th>' +
-            '<th style="' + cell + 'background:#e8eef1;font-weight:700;color:#1f3a52;">누가 가면 되나</th>' +
-            '<th style="' + cell + 'background:#e8eef1;font-weight:700;color:#1f3a52;">다른 상속인 위임</th></tr>' + trs2 + '</table>' +
+        proxyHtml = '<div class="pb">' +
+          '<div style="font-size:' + px(13.5) + ';font-weight:700;color:' + PC.accent + ';margin:' + px(10) + ' 0 ' + px(3) + ';">4. 상속인이 못 가는 경우 (위임)</div>' +
+          '<div style="font-size:' + px(12.5) + ';color:' + PC.ink + ';line-height:1.65;margin-bottom:' + px(6) + ';">' + p.lead + '</div></div>' +
+          '<table class="pb" style="width:100%;border-collapse:collapse;margin-bottom:' + px(6) + ';"><tr>' +
+            '<th style="' + cell + 'background:' + PC.accentBg + ';font-weight:700;color:' + PC.accent + ';">업무</th>' +
+            '<th style="' + cell + 'background:' + PC.accentBg + ';font-weight:700;color:' + PC.accent + ';">누가 가면 되나</th>' +
+            '<th style="' + cell + 'background:' + PC.accentBg + ';font-weight:700;color:' + PC.accent + ';">다른 상속인 위임</th></tr>' + trs2 + '</table>' +
           cs2 +
-          '<div style="font-size:' + px(10) + ';color:#6b6455;line-height:1.6;margin-top:' + px(3) + ';">※ ' + p.tip + '</div>';
+          '<div class="pb" style="font-size:' + px(12) + ';color:' + PC.sub + ';line-height:1.65;margin-top:' + px(4) + ';">※ ' + p.tip + '</div>';
       }
     }
 
@@ -642,14 +647,16 @@ if (!window.html2pdf) {
           '<span class="guide-actions-note">은행 갈 때 출력하거나 가족에게 보내기 좋게 한 장으로 정리됩니다.</span></div>' +
       '</div>';
     }
-    return '<div style="margin:' + px(4) + ' 0 ' + px(10) + ';padding:' + px(10) + ' ' + px(12) + ';border:' + px(1) + ' solid #ddd4bf;border-radius:' + px(8) + ';background:#fffdf8;">' +
-      '<div style="font-size:' + px(12) + ';font-weight:700;color:#1f3a52;margin-bottom:' + px(3) + ';">' + g.title + '</div>' +
-      '<div style="font-size:' + px(10.5) + ';color:#6b6455;line-height:1.6;margin-bottom:' + px(6) + ';">' + g.lead + '</div>' +
-      '<div style="font-size:' + px(11) + ';font-weight:700;color:#26241f;margin:' + px(6) + ' 0 ' + px(2) + ';">1. 챙겨갈 서류</div>' +
-      '<div style="font-size:' + px(11) + ';color:#26241f;line-height:1.6;">' + docs + '</div>' +
-      '<div style="font-size:' + px(11) + ';font-weight:700;color:#26241f;margin:' + px(8) + ' 0 ' + px(2) + ';">2. 창구에서 이렇게 말씀하세요</div>' +
-      '<div style="padding:' + px(7) + ' ' + px(10) + ';border-left:' + px(3) + ' solid #a23b2e;background:#f3e1dd;font-size:' + px(10.5) + ';color:#26241f;line-height:1.7;">' + g.say + '</div>' +
-      '<div style="font-size:' + px(11) + ';font-weight:700;color:#26241f;margin:' + px(8) + ' 0 ' + px(2) + ';">3. 참고</div>' + tips +
+    var h4 = 'font-size:' + px(13.5) + ';font-weight:700;color:' + PC.accent + ';margin:' + px(10) + ' 0 ' + px(3) + ';';
+    return '<div style="margin:' + px(6) + ' 0 ' + px(12) + ';padding:' + px(12) + ' ' + px(14) + ';border:' + px(1.2) + ' solid ' + PC.boxLine + ';border-radius:' + px(8) + ';background:#ffffff;">' +
+      '<div class="pb">' +
+      '<div style="font-size:' + px(15) + ';font-weight:700;color:' + PC.accent + ';margin-bottom:' + px(4) + ';">' + g.title + '</div>' +
+      '<div style="font-size:' + px(12.5) + ';color:' + PC.ink + ';line-height:1.65;margin-bottom:' + px(4) + ';">' + g.lead + '</div></div>' +
+      '<div class="pb" style="' + h4 + '">1. 챙겨갈 서류</div>' +
+      '<div style="font-size:' + px(13) + ';color:' + PC.ink + ';line-height:1.6;">' + docs + '</div>' +
+      '<div class="pb" style="' + h4 + '">2. 창구에서 이렇게 말씀하세요</div>' +
+      '<div class="pb" style="padding:' + px(8) + ' ' + px(11) + ';border-left:' + px(4) + ' solid ' + PC.accent + ';background:' + PC.accentBg + ';font-size:' + px(12.5) + ';color:' + PC.ink + ';line-height:1.75;">' + g.say + '</div>' +
+      '<div class="pb" style="' + h4 + '">3. 참고</div>' + tips +
       proxyHtml +
     '</div>';
   }
@@ -833,32 +840,32 @@ if (!window.html2pdf) {
     // printed copy can be checked off by hand with a pen. If the item was
     // already checked on-screen, the box is pre-filled with a check mark.
     function boxHtmlFor(ok){
-      return '<div style="width:13px;height:13px;border:1.3px solid #6b6455;border-radius:3px;' +
-        (ok ? 'background:#a23b2e;border-color:#a23b2e;' : 'background:#ffffff;') +
+      return '<div style="width:15px;height:15px;border:1.6px solid #222222;border-radius:3px;box-sizing:border-box;' +
+        (ok ? 'background:' + PC.accent + ';border-color:' + PC.accent + ';' : 'background:#ffffff;') +
         'display:flex;align-items:center;justify-content:center;">' +
-        (ok ? '<span style="color:#ffffff;font-size:10px;line-height:1;font-weight:700;">&#10003;</span>' : '') +
+        (ok ? '<span style="color:#ffffff;font-size:11px;line-height:1;font-weight:700;">&#10003;</span>' : '') +
         '</div>';
+    }
+
+    function rowWrap(ok, inner){
+      return '<div class="pb" style="display:flex;align-items:flex-start;gap:10px;padding:7px 0 6px;border-bottom:1px solid ' + PC.hair + ';">' +
+        '<div style="flex:0 0 15px;padding-top:3px;">' + boxHtmlFor(ok) + '</div>' +
+        '<div style="flex:1;font-size:14px;line-height:1.55;color:' + PC.ink + ';">' + inner + '</div>' +
+      '</div>';
     }
 
     function printRow(item, ok, id){
       if (item.custom){
         var val = (customTextValues[id] || "").trim();
         var labelHtml = val ? escapeHtml(val) :
-          '<span style="display:inline-block;width:260px;border-bottom:1px solid #9a927e;">&nbsp;</span>';
-        return '<tr>' +
-          '<td style="width:20px;padding:8px 8px 7px 0;vertical-align:top;border-bottom:1px solid #e6dfcd;">' + boxHtmlFor(ok) + '</td>' +
-          '<td style="padding:7px 0;font-size:12.5px;color:#26241f;border-bottom:1px solid #e6dfcd;">' + labelHtml + '</td>' +
-        '</tr>';
+          '<span style="display:inline-block;width:300px;border-bottom:1px solid ' + PC.sub + ';">&nbsp;</span>';
+        return rowWrap(ok, labelHtml);
       }
-      var reqColor = item.req === "필수" ? "#1f3a52" : "#9a927e";
-      var extra = item.note ? ' <span style="color:#9a927e;font-size:11px;">(' + item.note + ')</span>' : '';
-      if (item.reason) extra += ' <span style="color:#9a927e;font-size:11px;">사유: ' + item.reason + '</span>';
-      return '<tr>' +
-        '<td style="width:20px;padding:8px 8px 7px 0;vertical-align:top;border-bottom:1px solid #e6dfcd;">' + boxHtmlFor(ok) + '</td>' +
-        '<td style="padding:7px 0;font-size:12.5px;color:#26241f;border-bottom:1px solid #e6dfcd;">' +
-          item.label + ' <span style="font-size:10px;font-weight:700;color:' + reqColor + ';">(' + item.req + ')</span>' + extra +
-        '</td>' +
-      '</tr>';
+      var reqColor = item.req === "필수" ? PC.accent : PC.sub;
+      var extra = item.note ? ' <span style="color:' + PC.sub + ';font-size:12.5px;">(' + item.note + ')</span>' : '';
+      if (item.reason) extra += ' <span style="color:' + PC.sub + ';font-size:12.5px;">사유: ' + item.reason + '</span>';
+      return rowWrap(ok,
+        '<span style="font-weight:500;">' + item.label + '</span> <span style="font-size:12px;font-weight:700;color:' + reqColor + ';">(' + item.req + ')</span>' + extra);
     }
 
     var sectionsHtml = SECTIONS.map(function(section, si){
@@ -868,26 +875,28 @@ if (!window.html2pdf) {
         var groupRow = "";
         if (item.group !== lastGroup){
           if (item.group){
-            groupRow = '<tr><td colspan="2" style="padding:9px 0 3px;font-size:11px;font-weight:700;color:#1f3a52;">' + item.group + '</td></tr>';
+            groupRow = '<div class="pb" style="padding:10px 0 2px;font-size:13px;font-weight:700;color:' + PC.accent + ';">' + item.group + '</div>';
           }
           lastGroup = item.group;
         }
         return groupRow + printRow(item, !!checked[id], id);
       }).join("");
       var introHtml = section.intro ?
-        '<div style="background:#e8eef1;border-radius:6px;padding:7px 10px;margin:4px 0 8px;font-size:11px;color:#4a5a66;line-height:1.6;">' + section.intro + '</div>' : '';
+        '<div class="pb" style="background:' + PC.accentBg + ';border-radius:6px;padding:8px 11px;margin:5px 0 8px;font-size:12.5px;color:' + PC.ink + ';line-height:1.65;">' + section.intro + '</div>' : '';
       var ftVal = (freeTextValues[si] || "").trim();
       var ftHtml = ftVal ?
-        '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #ddd4bf;font-size:11px;color:#26241f;"><b style="color:#9a927e;font-weight:700;">메모:</b> ' + ftVal.replace(/</g,"&lt;") + '</div>' : '';
-      return '<div style="margin-bottom:16px;' + (section.guide ? '' : 'page-break-inside:avoid;') + '">' +
-        '<div style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:1.5px solid #1f3a52;margin-bottom:2px;">' +
-          '<span style="font-size:14px;font-weight:700;color:#1f3a52;">' + section.no + '</span>' +
-          '<span style="font-size:14px;font-weight:700;color:#26241f;">' + section.title + '</span>' +
-          (section.hint ? '<span style="font-size:10.5px;color:#9a927e;margin-left:auto;">' + section.hint + '</span>' : '') +
-        '</div>' +
+        '<div class="pb" style="margin-top:6px;padding-top:6px;border-top:1px dashed ' + PC.line + ';font-size:13px;color:' + PC.ink + ';"><b style="font-weight:700;">메모:</b> ' + ftVal.replace(/</g,"&lt;") + '</div>' : '';
+      var headHtml =
+        '<div style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:2px solid ' + PC.accent + ';margin-bottom:2px;">' +
+          '<span style="font-size:16px;font-weight:700;color:' + PC.accent + ';">' + section.no + '</span>' +
+          '<span style="font-size:16px;font-weight:700;color:' + PC.ink + ';">' + section.title + '</span>' +
+          (section.hint ? '<span style="font-size:12px;color:' + PC.sub + ';margin-left:auto;">' + section.hint + '</span>' : '') +
+        '</div>';
+      return '<div style="margin-bottom:18px;">' +
+        '<div class="pb" style="padding-top:2px;">' + headHtml + '</div>' +
         introHtml +
         guideHtml(section.guide, false) +
-        '<table style="width:100%;border-collapse:collapse;">' + rows + '</table>' +
+        rows +
         ftHtml +
       '</div>';
     }).join("");
@@ -897,55 +906,55 @@ if (!window.html2pdf) {
       var rows2 = SECONDARY.map(function(item, ii){
         return printRow(item, !!checkedSecondary[secId(ii)], secId(ii));
       }).join("");
-      secondaryHtml = '<div style="margin-bottom:16px;page-break-inside:avoid;">' +
-        '<div style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:1.5px solid #a23b2e;margin-bottom:2px;">' +
-          '<span style="font-size:14px;font-weight:700;color:#a23b2e;">2차</span>' +
-          '<span style="font-size:14px;font-weight:700;color:#26241f;">요청 자료</span>' +
-          '<span style="font-size:10.5px;color:#9a927e;margin-left:auto;">담당자 안내 시에만 해당</span>' +
+      secondaryHtml = '<div style="margin-bottom:18px;">' +
+        '<div class="pb" style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:2px solid ' + PC.accent + ';margin-bottom:2px;">' +
+          '<span style="font-size:16px;font-weight:700;color:' + PC.accent + ';">2차</span>' +
+          '<span style="font-size:16px;font-weight:700;color:' + PC.ink + ';">요청 자료</span>' +
+          '<span style="font-size:12px;color:' + PC.sub + ';margin-left:auto;">담당자 안내 시에만 해당</span>' +
         '</div>' +
-        '<table style="width:100%;border-collapse:collapse;">' + rows2 + '</table>' +
+        rows2 +
       '</div>';
     }
 
     return (
-      '<div style="width:794px;padding:48px 56px 40px;font-family:\'Noto Sans KR\',sans-serif;color:#26241f;background:#ffffff;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1f3a52;padding-bottom:16px;margin-bottom:22px;">' +
+      '<div style="width:794px;padding:40px 44px 36px;box-sizing:border-box;font-family:\'Noto Sans KR\',sans-serif;color:' + PC.ink + ';background:#ffffff;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ' + PC.accent + ';padding-bottom:14px;margin-bottom:18px;">' +
           '<div>' +
-            '<div style="font-family:\'Noto Serif KR\',serif;font-size:22px;font-weight:700;color:#1f3a52;">상속세 신고 준비서류 확인서</div>' +
-            '<div style="font-size:12px;color:#6b6455;margin-top:5px;">작성일 ' + todayStr() + '</div>' +
+            '<div style="font-size:12.5px;font-weight:700;color:' + PC.accent + ';margin-bottom:4px;">원제우세무사사무소</div>' +
+            '<div style="font-family:\'Noto Serif KR\',serif;font-size:25px;font-weight:700;color:' + PC.ink + ';">상속세 신고 준비서류 확인서</div>' +
+            '<div style="font-size:13px;color:' + PC.sub + ';margin-top:5px;">작성일 ' + todayStr() + '</div>' +
           '</div>' +
-          '<div style="text-align:right;font-size:11px;color:#9a927e;line-height:1.7;">' +
+          '<div style="text-align:right;font-size:12px;color:' + PC.sub + ';line-height:1.65;">' +
             '원제우세무사사무소<br>세무사 원제우<br>부천시 소향로 135, 3층<br>Tel 032-321-4521 · Fax 02-6280-4521<br>taxmancall@gmail.com · 카카오톡 taxmancall<br>taxmancall.com' +
           '</div>' +
         '</div>' +
 
-        '<table style="width:100%;border-collapse:collapse;margin-bottom:22px;font-size:12.5px;">' +
-          '<tr>' +
-            '<td style="width:16%;color:#9a927e;padding:4px 0;">상속인 성명</td><td style="width:34%;font-weight:700;padding:4px 0;">' + name + '</td>' +
-            '<td style="width:16%;color:#9a927e;padding:4px 0;">상속개시일</td><td style="width:34%;font-weight:700;padding:4px 0;">' + date + '</td>' +
-          '</tr>' +
-          '<tr>' +
-            '<td style="color:#9a927e;padding:4px 0;">상속인 연락처</td><td style="font-weight:700;padding:4px 0;">' + phone + '</td>' +
-            '<td style="color:#9a927e;padding:4px 0;">담당자</td><td style="font-weight:700;padding:4px 0;">' + manager + '</td>' +
-          '</tr>' +
-          '<tr>' +
-            '<td style="color:#9a927e;padding:4px 0;">준비 현황</td><td colspan="3" style="font-weight:700;padding:4px 0;color:#a23b2e;">' + n + ' / ' + total + '건 준비완료</td>' +
-          '</tr>' +
-        '</table>' +
+        (function(){
+          var th = 'width:15%;padding:7px 10px;background:' + PC.accentBg + ';color:' + PC.ink + ';font-weight:700;border:1px solid ' + PC.line + ';';
+          var td = 'width:35%;padding:7px 10px;font-weight:700;border:1px solid ' + PC.line + ';';
+          return '<table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13.5px;color:' + PC.ink + ';">' +
+            '<tr><td style="' + th + '">상속인 성명</td><td style="' + td + '">' + name + '</td>' +
+                '<td style="' + th + '">상속개시일</td><td style="' + td + '">' + date + '</td></tr>' +
+            '<tr><td style="' + th + '">상속인 연락처</td><td style="' + td + '">' + phone + '</td>' +
+                '<td style="' + th + '">담당자</td><td style="' + td + '">' + manager + '</td></tr>' +
+            '<tr><td style="' + th + '">준비 현황</td><td colspan="3" style="' + td + 'width:auto;">' + n + ' / ' + total + '건 준비완료' +
+              '<span style="font-weight:400;font-size:12px;color:' + PC.sub + ';margin-left:10px;">(체크 칸이 비어 있는 서류는 출력 후 펜으로 체크하셔도 됩니다)</span></td></tr>' +
+          '</table>';
+        })() +
 
         sectionsHtml +
         secondaryHtml +
 
-        '<div style="page-break-inside:avoid;">' +
-        '<div style="margin-top:28px;padding-top:16px;border-top:1px dashed #ddd4bf;font-size:10.5px;color:#9a927e;line-height:1.8;">' +
+        '<div class="pb">' +
+        '<div style="margin-top:24px;padding-top:14px;border-top:1px dashed ' + PC.line + ';font-size:12px;color:' + PC.sub + ';line-height:1.75;">' +
           '※ 체크되지 않은 항목은 상속인이 체크한 시점에 준비하지 못했거나 해당 사항이 없는 서류입니다. 세부 확인은 담당자와 별도 상담 바랍니다.' +
         '</div>' +
 
-        '<div style="margin-top:10px;padding:12px 14px;border-radius:8px;background:#e8eef1;font-size:10.5px;color:#26241f;line-height:1.8;">' +
-          '<b style="color:#1f3a52;font-size:11px;">상속재산으로 보지 않는 항목</b> — 국민연금법·공무원연금법·군인연금법·사립학교교직원연금법상 유족연금, 산업재해보상보험법상 유족보상연금·유족보상일시금, 근로자의 업무상 사망에 따른 근로기준법 등에 따른 유족보상금은 상속재산으로 보지 않습니다 (상속세 및 증여세법 제10조 단서). 퇴직금·퇴직수당·공로금은 상속재산으로 봅니다.' +
+        '<div style="margin-top:10px;padding:12px 14px;border-radius:8px;border:1px solid ' + PC.boxLine + ';background:' + PC.accentBg + ';font-size:12px;color:' + PC.ink + ';line-height:1.75;">' +
+          '<b style="color:' + PC.accent + ';font-size:12.5px;">상속재산으로 보지 않는 항목</b> — 국민연금법·공무원연금법·군인연금법·사립학교교직원연금법상 유족연금, 산업재해보상보험법상 유족보상연금·유족보상일시금, 근로자의 업무상 사망에 따른 근로기준법 등에 따른 유족보상금은 상속재산으로 보지 않습니다 (상속세 및 증여세법 제10조 단서). 퇴직금·퇴직수당·공로금은 상속재산으로 봅니다.' +
         '</div>' +
 
-        '<div style="display:flex;justify-content:space-between;margin-top:34px;font-size:12px;">' +
+        '<div style="display:flex;justify-content:space-between;margin-top:34px;font-size:13.5px;color:' + PC.ink + ';">' +
           '<div>상속인 성명: ' + name + '&nbsp;&nbsp;&nbsp;&nbsp;(서명 또는 인)</div>' +
           '<div>제출일: ______________</div>' +
         '</div>' +
@@ -1033,7 +1042,7 @@ if (!window.html2pdf) {
       image: { type: "jpeg", quality: 0.97 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
       jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"] }
+      pagebreak: { mode: ["css", "legacy"], avoid: ".pb" }
     };
 
     function cleanup(){
@@ -1097,18 +1106,18 @@ if (!window.html2pdf) {
     if (date) body = body.replace(/<b>○○○○년 ○월 ○일<\/b>/, '<b>' + dateStr + '</b>');
     return (
       '<div style="width:794px;padding:' + px(30) + ' ' + px(44) + ' ' + px(24) + ';font-family:\'Noto Sans KR\',sans-serif;color:#26241f;background:#ffffff;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #1f3a52;padding-bottom:' + px(9) + ';margin-bottom:' + px(8) + ';">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid ' + PC.accent + ';padding-bottom:' + px(9) + ';margin-bottom:' + px(8) + ';">' +
           '<div>' +
-            '<div style="font-family:\'Noto Serif KR\',serif;font-size:' + px(19) + ';font-weight:700;color:#1f3a52;">상속세 신고 · 은행 방문 안내</div>' +
-            '<div style="font-size:' + px(11) + ';color:#6b6455;margin-top:' + px(3) + ';">사망일 기준 잔액증명서 · 10년 거래내역 발급받기' +
+            '<div style="font-family:\'Noto Serif KR\',serif;font-size:' + px(21) + ';font-weight:700;color:' + PC.ink + ';">상속세 신고 · 은행 방문 안내</div>' +
+            '<div style="font-size:' + px(12.5) + ';color:' + PC.sub + ';margin-top:' + px(3) + ';">사망일 기준 잔액증명서 · 10년 거래내역 발급받기' +
               (name ? ' · 상속인 ' + name : '') + (date ? ' · 상속개시일 ' + dateStr : '') + '</div>' +
           '</div>' +
-          '<div style="text-align:right;font-size:' + px(9.5) + ';color:#9a927e;line-height:1.6;">' +
+          '<div style="text-align:right;font-size:' + px(11) + ';color:' + PC.sub + ';line-height:1.6;">' +
             '원제우세무사사무소 · 세무사 원제우<br>부천시 소향로 135, 3층 · Tel 032-321-4521<br>taxmancall@gmail.com · 카카오톡 taxmancall' +
           '</div>' +
         '</div>' +
         body +
-        '<div style="margin-top:' + px(4) + ';padding-top:' + px(6) + ';border-top:1px dashed #ddd4bf;font-size:' + px(9.5) + ';color:#9a927e;line-height:1.6;">' +
+        '<div style="margin-top:' + px(4) + ';padding-top:' + px(6) + ';border-top:1px dashed ' + PC.line + ';font-size:' + px(11) + ';color:' + PC.sub + ';line-height:1.6;">' +
           '※ 은행마다 요구서류가 조금씩 다를 수 있습니다. 방문 전 지점에 전화로 확인해 주세요. 발급받은 서류는 원제우세무사사무소(taxmancall@gmail.com · 카카오톡 taxmancall)로 보내주시면 됩니다.' +
         '</div>' +
       '</div>'
@@ -1119,11 +1128,11 @@ if (!window.html2pdf) {
     var MARGIN_PT = 18;                                   // 상·하 여백 (pt)
     var PAGE_PX = 1123 - Math.round(MARGIN_PT * 2 * 96 / 72); // A4 794×1123px 기준 사용 가능 높이
     printRoot.style.display = "block";
-    // 1.0 → 0.72까지 줄여가며 한 장에 들어가는 첫 배율 사용
+    // 1.0 → 0.66까지 줄여가며 한 장에 들어가는 첫 배율 사용
     var k = 1.0;
     for (;;){
       printRoot.innerHTML = buildGuidePrintHtml(k);
-      if (printRoot.scrollHeight <= PAGE_PX || k <= 0.72) break;
+      if (printRoot.scrollHeight <= PAGE_PX || k <= 0.66) break;
       k = Math.round((k - 0.03) * 100) / 100;
     }
     var name = document.getElementById("f-name").value.trim().replace(/[\\/:*?"<>|]/g, "");
@@ -1134,14 +1143,14 @@ if (!window.html2pdf) {
       image: { type: "jpeg", quality: 0.97 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
       jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"] }
+      pagebreak: { mode: ["css", "legacy"], avoid: ".pb" }
     };
     function cleanup(){ printRoot.style.display = "none"; printRoot.innerHTML = ""; }
     return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
       .then(function(){ return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); }); })
       .then(function(){
         // 폰트 로딩 후 높이가 달라졌을 수 있으니 한 번 더 확인
-        while (printRoot.scrollHeight > PAGE_PX && k > 0.72){
+        while (printRoot.scrollHeight > PAGE_PX && k > 0.66){
           k = Math.round((k - 0.03) * 100) / 100;
           printRoot.innerHTML = buildGuidePrintHtml(k);
         }
