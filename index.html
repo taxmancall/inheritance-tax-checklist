@@ -370,7 +370,7 @@
     ※ 문의: 원제우세무사사무소 · Tel 032-321-4521 · Fax 02-6280-4521<br>
     ※ 이메일 taxmancall@gmail.com · 카카오톡 taxmancall · taxmancall.com
   </p>
-  <p class="page-ver" style="margin:6px 0 0;text-align:right;font-size:11px;color:#9a927e;">v1.2 · 2026-12-17</p>
+  <p class="page-ver" style="margin:6px 0 0;text-align:right;font-size:11px;color:#9a927e;">v1.3 · 2026-12-17</p>
 
   <div class="exclude-box">
     <div class="exclude-box-title">상속재산으로 보지 않는 항목</div>
@@ -879,8 +879,10 @@ if (!window.html2pdf) {
           }
           lastGroup = item.group;
         }
-        return groupRow + printRow(item, !!checked[id], id);
-      }).join("");
+        var rowHtml = printRow(item, !!checked[id], id);
+        // 그룹 제목이 페이지 끝에 혼자 남지 않도록 첫 항목과 묶음
+        return groupRow ? '<div class="pb">' + groupRow + rowHtml + '</div>' : rowHtml;
+      });
       var introHtml = section.intro ?
         '<div class="pb" style="background:' + PC.accentBg + ';border-radius:6px;padding:8px 11px;margin:5px 0 8px;font-size:12.5px;color:' + PC.ink + ';line-height:1.65;">' + section.intro + '</div>' : '';
       var ftVal = (freeTextValues[si] || "").trim();
@@ -892,11 +894,18 @@ if (!window.html2pdf) {
           '<span style="font-size:16px;font-weight:700;color:' + PC.ink + ';">' + section.title + '</span>' +
           (section.hint ? '<span style="font-size:12px;color:' + PC.sub + ';margin-left:auto;">' + section.hint + '</span>' : '') +
         '</div>';
+      // 섹션 제목이 페이지 끝에 혼자 남지 않도록 바로 다음 내용(안내문 또는 첫 항목)과 묶음
+      var gHtml = guideHtml(section.guide, false);
+      var headBlock;
+      if (introHtml){
+        headBlock = '<div class="pb" style="padding-top:2px;">' + headHtml + introHtml + '</div>' + gHtml + rows.join("");
+      } else if (gHtml){
+        headBlock = '<div class="pb" style="padding-top:2px;">' + headHtml + '</div>' + gHtml + rows.join("");
+      } else {
+        headBlock = '<div class="pb" style="padding-top:2px;">' + headHtml + (rows[0] || "") + '</div>' + rows.slice(1).join("");
+      }
       return '<div style="margin-bottom:18px;">' +
-        '<div class="pb" style="padding-top:2px;">' + headHtml + '</div>' +
-        introHtml +
-        guideHtml(section.guide, false) +
-        rows +
+        headBlock +
         ftHtml +
       '</div>';
     }).join("");
@@ -905,14 +914,15 @@ if (!window.html2pdf) {
     if (SECONDARY.length){
       var rows2 = SECONDARY.map(function(item, ii){
         return printRow(item, !!checkedSecondary[secId(ii)], secId(ii));
-      }).join("");
+      });
       secondaryHtml = '<div style="margin-bottom:18px;">' +
-        '<div class="pb" style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:2px solid ' + PC.accent + ';margin-bottom:2px;">' +
+        '<div class="pb">' +
+        '<div style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;border-bottom:2px solid ' + PC.accent + ';margin-bottom:2px;">' +
           '<span style="font-size:16px;font-weight:700;color:' + PC.accent + ';">2차</span>' +
           '<span style="font-size:16px;font-weight:700;color:' + PC.ink + ';">요청 자료</span>' +
           '<span style="font-size:12px;color:' + PC.sub + ';margin-left:auto;">담당자 안내 시에만 해당</span>' +
-        '</div>' +
-        rows2 +
+        '</div>' + (rows2[0] || "") + '</div>' +
+        rows2.slice(1).join("") +
       '</div>';
     }
 
